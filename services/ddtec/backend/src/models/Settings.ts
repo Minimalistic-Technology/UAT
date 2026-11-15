@@ -26,6 +26,26 @@ export const DEFAULT_SELLER_DETAILS: ISellerDetails = {
     logo: ""
 };
 
+export interface IPaymentDetails {
+    bankName?: string;
+    accountNumber?: string;
+    accountName?: string;
+    ifscCode?: string;
+    swiftCode?: string;
+    routingCode?: string;
+    upiId?: string;
+}
+
+export const DEFAULT_PAYMENT_DETAILS: IPaymentDetails = {
+    bankName: "HDFC Bank",
+    accountNumber: "50200012345678",
+    accountName: "DDTEC SOLUTIONS PVT LTD",
+    ifscCode: "HDFC0001234",
+    swiftCode: "HDFCINBB",
+    routingCode: "123456",
+    upiId: "ddtec@hdfcbank"
+};
+
 export interface ISettings extends Document {
     components: {
         WhatWeOffer: boolean;
@@ -49,6 +69,7 @@ export interface ISettings extends Document {
         isFreeDeliveryEnabled: boolean;
     };
     sellerDetails?: ISellerDetails;
+    paymentDetails?: IPaymentDetails;
     quotationLogoUrl?: string;
     updatedAt: Date;
 }
@@ -85,6 +106,15 @@ const SettingsSchema: Schema = new Schema({
         country: { type: String, default: DEFAULT_SELLER_DETAILS.country },
         taxId: { type: String, default: DEFAULT_SELLER_DETAILS.taxId },
         logo: { type: String, default: "" }
+    },
+    paymentDetails: {
+        bankName: { type: String, default: DEFAULT_PAYMENT_DETAILS.bankName },
+        accountNumber: { type: String, default: DEFAULT_PAYMENT_DETAILS.accountNumber },
+        accountName: { type: String, default: DEFAULT_PAYMENT_DETAILS.accountName },
+        ifscCode: { type: String, default: DEFAULT_PAYMENT_DETAILS.ifscCode },
+        swiftCode: { type: String, default: DEFAULT_PAYMENT_DETAILS.swiftCode },
+        routingCode: { type: String, default: DEFAULT_PAYMENT_DETAILS.routingCode },
+        upiId: { type: String, default: DEFAULT_PAYMENT_DETAILS.upiId }
     },
     quotationLogoUrl: { type: String, default: '' }
 }, { timestamps: true });

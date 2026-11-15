@@ -22,6 +22,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import api from "@/lib/api";
 import { useToast } from "@/app/_context/ToastContext";
+import { useSettings } from "@/app/_context/SettingsContext";
 
 interface InvoiceItem {
     itemDescription: string;
@@ -81,6 +82,7 @@ export default function PublicInvoicePage() {
     const params = useParams();
     const router = useRouter();
     const { showToast } = useToast();
+    const { siteSettings } = useSettings();
     const id = params?.id as string;
 
     const [invoice, setInvoice] = useState<InvoiceData | null>(null);
@@ -132,7 +134,7 @@ export default function PublicInvoicePage() {
     };
 
     const handleCopyUpi = async (upiToCopy?: string) => {
-        const text = upiToCopy || invoice?.paymentDetails?.upiId || "ddtec@hdfcbank";
+        const text = upiToCopy || invoice?.paymentDetails?.upiId || siteSettings?.paymentDetails?.upiId || "ddtec@hdfcbank";
         try {
             await navigator.clipboard.writeText(text);
             setCopiedUpi(true);
@@ -216,8 +218,17 @@ export default function PublicInvoicePage() {
         : "Upon Receipt";
 
     // Dynamic UPI Payment Parameters & standard NPCI UPI link
-    const upiId = invoice.paymentDetails?.upiId?.trim() || "ddtec@hdfcbank";
-    const payeeName = (invoice.paymentDetails?.accountName || invoice.sellerDetails?.name || "DDTEC Solutions").trim();
+    const effectivePayment = {
+        bankName: invoice.paymentDetails?.bankName || siteSettings?.paymentDetails?.bankName || "HDFC Bank",
+        accountNumber: invoice.paymentDetails?.accountNumber || siteSettings?.paymentDetails?.accountNumber || "50200012345678",
+        accountName: invoice.paymentDetails?.accountName || siteSettings?.paymentDetails?.accountName || "DDTEC SOLUTIONS PVT LTD",
+        ifscCode: invoice.paymentDetails?.ifscCode || siteSettings?.paymentDetails?.ifscCode || "HDFC0001234",
+        swiftCode: invoice.paymentDetails?.swiftCode || siteSettings?.paymentDetails?.swiftCode || "",
+        upiId: invoice.paymentDetails?.upiId || siteSettings?.paymentDetails?.upiId || "ddtec@hdfcbank"
+    };
+
+    const upiId = (effectivePayment.upiId || "ddtec@hdfcbank").trim();
+    const payeeName = (effectivePayment.accountName || invoice.sellerDetails?.name || siteSettings?.sellerDetails?.name || "DDTEC Solutions").trim();
     const amountVal = Math.round(Number(invoice.totalAmount || 0));
     const amountStr = amountVal.toString();
     const sanitizedUpi = upiId.replace(/\s+/g, "");
@@ -248,38 +259,38 @@ export default function PublicInvoicePage() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center gap-2">
                     {!isPaid && (
                         <a
                             href={upiUrl}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition"
                             title="Pay via UPI App"
                         >
-                            <QrCode className="size-3.5" />
-                            Pay via UPI
+                            <QrCode className="size-4 shrink-0" />
+                            <span className="truncate">Pay via UPI</span>
                         </a>
                     )}
                     <button
                         onClick={handleCopyLink}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm transition cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs transition cursor-pointer"
                     >
-                        {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                        {copied ? "Copied" : "Copy Link"}
+                        {copied ? <Check className="size-4 text-emerald-600 shrink-0" /> : <Copy className="size-4 shrink-0" />}
+                        <span className="truncate">{copied ? "Copied" : "Copy Link"}</span>
                     </button>
                     <button
                         onClick={handlePrint}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm transition cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs transition cursor-pointer"
                     >
-                        <Printer className="size-3.5" />
-                        Print
+                        <Printer className="size-4 shrink-0" />
+                        <span className="truncate">Print</span>
                     </button>
                     <button
                         onClick={handleDownloadPdf}
                         disabled={isDownloading}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
+                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer ${isPaid ? "col-span-2 sm:col-span-1" : ""}`}
                     >
-                        <Download className="size-3.5" />
-                        {isDownloading ? "Downloading..." : "Download PDF"}
+                        <Download className="size-4 shrink-0" />
+                        <span className="truncate">{isDownloading ? "Downloading..." : "Download PDF"}</span>
                     </button>
                 </div>
             </div>
@@ -469,24 +480,24 @@ export default function PublicInvoicePage() {
                             <div className="space-y-1.5 text-xs">
                                 <div className="grid grid-cols-3">
                                     <span className="text-slate-400">Bank Name</span>
-                                    <span className="col-span-2 font-medium text-slate-700 dark:text-slate-300">{invoice.paymentDetails?.bankName || "HDFC Bank"}</span>
+                                    <span className="col-span-2 font-medium text-slate-700 dark:text-slate-300">{effectivePayment.bankName}</span>
                                 </div>
                                 <div className="grid grid-cols-3">
                                     <span className="text-slate-400">Account No</span>
-                                    <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{invoice.paymentDetails?.accountNumber || "50200012345678"}</span>
+                                    <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{effectivePayment.accountNumber}</span>
                                 </div>
                                 <div className="grid grid-cols-3">
                                     <span className="text-slate-400">Account Name</span>
-                                    <span className="col-span-2 font-medium text-slate-700 dark:text-slate-300">{invoice.paymentDetails?.accountName || "DDTEC SOLUTIONS PVT LTD"}</span>
+                                    <span className="col-span-2 font-medium text-slate-700 dark:text-slate-300">{effectivePayment.accountName}</span>
                                 </div>
                                 <div className="grid grid-cols-3">
                                     <span className="text-slate-400">IFSC Code</span>
-                                    <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{invoice.paymentDetails?.ifscCode || "HDFC0001234"}</span>
+                                    <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{effectivePayment.ifscCode}</span>
                                 </div>
-                                {invoice.paymentDetails?.swiftCode && (
+                                {effectivePayment.swiftCode && (
                                     <div className="grid grid-cols-3">
                                         <span className="text-slate-400">SWIFT</span>
-                                        <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{invoice.paymentDetails.swiftCode}</span>
+                                        <span className="col-span-2 font-mono font-medium text-slate-700 dark:text-slate-300">{effectivePayment.swiftCode}</span>
                                     </div>
                                 )}
                                 <div className="grid grid-cols-3 items-center">

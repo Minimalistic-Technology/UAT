@@ -6,7 +6,10 @@ import {
     removeQuotationLogo,
     getSellerDetails,
     updateSellerDetails,
-    resetSellerDetails
+    resetSellerDetails,
+    getPaymentDetails,
+    updatePaymentDetails,
+    resetPaymentDetails
 } from '../controllers/settingsController';
 import { auth, checkGranularPermission } from '../middleware/auth.middleware';
 import { uploadQuotationLogoMiddleware } from '../middleware/upload.middleware';
@@ -36,5 +39,11 @@ router.get('/seller-details', getSellerDetails);
 router.put('/seller-details', auth as any, requireAdminOrSystemAdmin, updateSellerDetails);
 router.post('/seller-details', auth as any, requireAdminOrSystemAdmin, updateSellerDetails);
 router.delete('/seller-details', auth as any, requireAdminOrSystemAdmin, resetSellerDetails);
+
+// Payment Details CRUD Endpoints
+router.get('/payment-details', getPaymentDetails);
+router.put('/payment-details', auth as any, requireAdminOrSystemAdmin, updatePaymentDetails);
+router.post('/payment-details', auth as any, requireAdminOrSystemAdmin, updatePaymentDetails);
+router.delete('/payment-details', auth as any, requireAdminOrSystemAdmin, resetPaymentDetails);
 
 export default router;

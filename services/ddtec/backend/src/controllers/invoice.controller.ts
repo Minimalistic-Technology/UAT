@@ -302,9 +302,13 @@ export const createInvoice = async (req: Request, res: Response) => {
             return res.status(400).json({ msg: err.message });
         }
 
-        // 8. Payment Details validation
+        // 8. Payment Details validation (Merge with DB payment details / default payment)
+        const dbPayment = settings?.paymentDetails
+            ? ((settings.paymentDetails as any).toObject ? (settings.paymentDetails as any).toObject() : settings.paymentDetails)
+            : DEFAULT_PAYMENT_DETAILS;
         const effectivePayment = {
             ...DEFAULT_PAYMENT_DETAILS,
+            ...dbPayment,
             ...(paymentDetails || {})
         };
         const paymentCheck = validatePaymentDetails(effectivePayment);
@@ -375,7 +379,7 @@ export const createInvoice = async (req: Request, res: Response) => {
             taxRate: totals.taxRate,
             taxAmount: totals.taxAmount,
             totalAmount: totals.totalAmount,
-            paymentDetails: effectivePayment,
+            paymentDetails: paymentCheck.sanitized || effectivePayment,
             notes: sanitizedNotes,
             createdBy: (req as any).user?._id
         });
@@ -426,9 +430,34 @@ export const getPublicInvoice = async (req: Request, res: Response) => {
             return res.status(404).json({ msg: 'Invoice not found or invalid link' });
         }
 
+        const invoiceObj = invoice.toObject ? invoice.toObject() : invoice;
+        const settings = await Settings.findOne();
+
+        if (!invoiceObj.paymentDetails || !invoiceObj.paymentDetails.bankName) {
+            const dbPayment = settings?.paymentDetails
+                ? ((settings.paymentDetails as any).toObject ? (settings.paymentDetails as any).toObject() : settings.paymentDetails)
+                : DEFAULT_PAYMENT_DETAILS;
+            invoiceObj.paymentDetails = {
+                ...DEFAULT_PAYMENT_DETAILS,
+                ...dbPayment,
+                ...(invoiceObj.paymentDetails || {})
+            };
+        }
+
+        if (!invoiceObj.sellerDetails || !invoiceObj.sellerDetails.name) {
+            const dbSeller = settings?.sellerDetails
+                ? ((settings.sellerDetails as any).toObject ? (settings.sellerDetails as any).toObject() : settings.sellerDetails)
+                : DEFAULT_SELLER;
+            invoiceObj.sellerDetails = {
+                ...DEFAULT_SELLER,
+                ...dbSeller,
+                ...(invoiceObj.sellerDetails || {})
+            };
+        }
+
         res.json({
             success: true,
-            invoice
+            invoice: invoiceObj
         });
     } catch (err: any) {
         console.error('Error fetching public invoice:', err);
@@ -886,7 +915,13 @@ export function buildInvoicePdfDocument(invoice: IInvoice): jsPDF {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(60, 60, 60);
-    const bank = invoice.paymentDetails || DEFAULT_PAYMENT_DETAILS;
+    const invPayment = invoice.paymentDetails
+        ? ((invoice.paymentDetails as any).toObject ? (invoice.paymentDetails as any).toObject() : invoice.paymentDetails)
+        : {};
+    const bank = {
+        ...DEFAULT_PAYMENT_DETAILS,
+        ...invPayment
+    };
     const bankLines = [
         `Bank: ${bank.bankName || 'N/A'}    |    A/C No: ${bank.accountNumber || 'N/A'}`,
         `A/C Name: ${bank.accountName || 'N/A'}    |    IFSC: ${bank.ifscCode || 'N/A'}`

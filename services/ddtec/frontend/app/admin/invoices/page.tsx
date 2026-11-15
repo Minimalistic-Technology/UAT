@@ -106,6 +106,8 @@ const DEFAULT_PAYMENT = {
     accountNumber: "50200012345678",
     accountName: "DDTEC SOLUTIONS PVT LTD",
     ifscCode: "HDFC0001234",
+    swiftCode: "HDFCINBB",
+    routingCode: "123456",
     upiId: "ddtec@hdfcbank"
 };
 
@@ -330,6 +332,7 @@ function AdminInvoicesContent() {
         fetchClients();
         fetchProducts();
         fetchSellerDetails();
+        fetchPaymentDetails();
     }, []);
 
     // Close product picker dropdown on click outside
@@ -375,6 +378,33 @@ function AdminInvoicesContent() {
             }
         } catch (err) {
             console.error("Failed to fetch company details:", err);
+        }
+    };
+
+    const fetchPaymentDetails = async () => {
+        try {
+            const res = await api.get("/settings/payment-details");
+            const payment = res.data?.paymentDetails || res.data;
+            if (payment && (payment.bankName || payment.accountNumber || payment.upiId)) {
+                setPaymentDetails(prev => ({
+                    ...prev,
+                    ...payment
+                }));
+                return;
+            }
+        } catch (err) {
+            console.warn("Failed to fetch payment details from settings API, trying fallback:", err);
+            try {
+                const res = await api.get("/settings");
+                if (res.data?.paymentDetails) {
+                    setPaymentDetails(prev => ({
+                        ...prev,
+                        ...res.data.paymentDetails
+                    }));
+                }
+            } catch (fallbackErr) {
+                console.warn("Failed to fetch payment details from site settings:", fallbackErr);
+            }
         }
     };
 
@@ -956,6 +986,8 @@ function AdminInvoicesContent() {
         setSelectedCatalogProduct("");
         setDiscount(0);
         setTaxRate(18);
+        fetchSellerDetails();
+        fetchPaymentDetails();
     };
 
     const handleDeleteInvoice = async (invoice: any) => {

@@ -258,6 +258,26 @@ runTest('Validates UPI ID format (username@bank)', () => {
     const validUpi = validatePaymentDetails({ upiId: 'company@hdfcbank' });
     assert.strictEqual(validUpi.valid, true);
 });
+runTest('Sanitizes and trims valid payment details', () => {
+    const rawPayment = {
+        bankName: '  HDFC Bank  ',
+        accountNumber: ' 50200012345678 ',
+        accountName: '  DDTEC SOLUTIONS PVT LTD  ',
+        ifscCode: '  hdfc0001234  ',
+        swiftCode: '  hdfcinbb  ',
+        routingCode: '  123456  ',
+        upiId: '  ddtec@hdfcbank  '
+    };
+    const res = validatePaymentDetails(rawPayment);
+    assert.strictEqual(res.valid, true);
+    assert.strictEqual(res.sanitized?.bankName, 'HDFC Bank');
+    assert.strictEqual(res.sanitized?.accountNumber, '50200012345678');
+    assert.strictEqual(res.sanitized?.accountName, 'DDTEC SOLUTIONS PVT LTD');
+    assert.strictEqual(res.sanitized?.ifscCode, 'HDFC0001234');
+    assert.strictEqual(res.sanitized?.swiftCode, 'HDFCINBB');
+    assert.strictEqual(res.sanitized?.routingCode, '123456');
+    assert.strictEqual(res.sanitized?.upiId, 'ddtec@hdfcbank');
+});
 
 // 6. SERVER-SIDE TOTALS & TAX BREAKDOWN
 console.log('\n--- 6. Server-Side Calculations & Rounding ---');

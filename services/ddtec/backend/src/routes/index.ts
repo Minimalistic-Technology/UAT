@@ -30,7 +30,10 @@ import invoiceRoutes from './invoice.routes';
 import {
     getSellerDetails,
     updateSellerDetails,
-    resetSellerDetails
+    resetSellerDetails,
+    getPaymentDetails,
+    updatePaymentDetails,
+    resetPaymentDetails
 } from '../controllers/settingsController';
 import { requireAdminOrSystemAdmin } from './settings';
 import { auth } from '../middleware/auth.middleware';
@@ -76,5 +79,12 @@ sellerRouter.put('/', auth as any, requireAdminOrSystemAdmin, updateSellerDetail
 sellerRouter.post('/', auth as any, requireAdminOrSystemAdmin, updateSellerDetails);
 sellerRouter.delete('/', auth as any, requireAdminOrSystemAdmin, resetSellerDetails);
 router.use('/seller-details', sellerRouter);
+
+const paymentRouter = Router();
+paymentRouter.get('/', getPaymentDetails);
+paymentRouter.put('/', auth as any, requireAdminOrSystemAdmin, updatePaymentDetails);
+paymentRouter.post('/', auth as any, requireAdminOrSystemAdmin, updatePaymentDetails);
+paymentRouter.delete('/', auth as any, requireAdminOrSystemAdmin, resetPaymentDetails);
+router.use('/payment-details', paymentRouter);
 
 export default router;

@@ -412,29 +412,39 @@ export function validateCurrency(currencyRaw: any): { valid: boolean; currency?:
 /**
  * Validates payment details.
  */
-export function validatePaymentDetails(payment: any): { valid: boolean; error?: string } {
-    if (!payment || typeof payment !== 'object') return { valid: true };
+export function validatePaymentDetails(payment: any): { valid: boolean; sanitized?: any; error?: string } {
+    if (!payment || typeof payment !== 'object') return { valid: true, sanitized: {} };
 
-    if (payment.accountNumber) {
-        const acc = String(payment.accountNumber).trim();
-        if (acc && !BANK_ACCOUNT_REGEX.test(acc)) {
-            return { valid: false, error: `Invalid bank account number: "${acc}". Expected 9 to 18 digits.` };
-        }
+    const bankName = payment.bankName !== undefined ? String(payment.bankName).trim() : '';
+    const accountNumber = payment.accountNumber !== undefined ? String(payment.accountNumber).trim() : '';
+    const accountName = payment.accountName !== undefined ? String(payment.accountName).trim() : '';
+    const ifscCode = payment.ifscCode !== undefined ? String(payment.ifscCode).trim().toUpperCase() : '';
+    const swiftCode = payment.swiftCode !== undefined ? String(payment.swiftCode).trim().toUpperCase() : '';
+    const routingCode = payment.routingCode !== undefined ? String(payment.routingCode).trim() : '';
+    const upiId = payment.upiId !== undefined ? String(payment.upiId).trim() : '';
+
+    if (accountNumber && !BANK_ACCOUNT_REGEX.test(accountNumber)) {
+        return { valid: false, error: `Invalid bank account number: "${accountNumber}". Expected 9 to 18 digits.` };
     }
 
-    if (payment.ifscCode) {
-        const ifsc = String(payment.ifscCode).trim().toUpperCase();
-        if (ifsc && !IFSC_REGEX.test(ifsc)) {
-            return { valid: false, error: `Invalid Indian IFSC code: "${ifsc}". Expected format: HDFC0001234.` };
-        }
+    if (ifscCode && !IFSC_REGEX.test(ifscCode)) {
+        return { valid: false, error: `Invalid Indian IFSC code: "${ifscCode}". Expected format: HDFC0001234.` };
     }
 
-    if (payment.upiId) {
-        const upi = String(payment.upiId).trim();
-        if (upi && !UPI_REGEX.test(upi)) {
-            return { valid: false, error: `Invalid UPI ID: "${upi}". Expected format: username@bank.` };
-        }
+    if (upiId && !UPI_REGEX.test(upiId)) {
+        return { valid: false, error: `Invalid UPI ID: "${upiId}". Expected format: username@bank.` };
     }
 
-    return { valid: true };
+    return {
+        valid: true,
+        sanitized: {
+            bankName,
+            accountNumber,
+            accountName,
+            ifscCode,
+            swiftCode,
+            routingCode,
+            upiId
+        }
+    };
 }

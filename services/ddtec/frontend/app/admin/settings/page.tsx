@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Loader2, Truck, Image as ImageIcon, Shield, CheckCircle2, Upload, Trash2, Building2, RotateCcw, Save, FileText } from "lucide-react";
+import { Loader2, Truck, Image as ImageIcon, Shield, CheckCircle2, Upload, Trash2, Building2, RotateCcw, Save, FileText, CreditCard } from "lucide-react";
 import api from "@/lib/api";
 import ToggleSwitch from "../components/ToggleSwitch";
 import { useToast } from "../../_context/ToastContext";
@@ -30,6 +30,16 @@ const DEFAULT_SELLER_PROFILE = {
     logo: ""
 };
 
+const DEFAULT_PAYMENT_PROFILE = {
+    bankName: "HDFC Bank",
+    accountNumber: "50200012345678",
+    accountName: "DDTEC SOLUTIONS PVT LTD",
+    ifscCode: "HDFC0001234",
+    swiftCode: "HDFCINBB",
+    routingCode: "123456",
+    upiId: "ddtec@hdfcbank"
+};
+
 export default function SettingsPage() {
     const { showToast } = useToast();
     const { refreshSettings } = useSettings();
@@ -46,6 +56,11 @@ export default function SettingsPage() {
     const [sellerDetails, setSellerDetails] = useState(DEFAULT_SELLER_PROFILE);
     const [isSavingSeller, setIsSavingSeller] = useState(false);
     const [isResettingSeller, setIsResettingSeller] = useState(false);
+
+    // Payment Details State
+    const [paymentDetails, setPaymentDetails] = useState(DEFAULT_PAYMENT_PROFILE);
+    const [isSavingPayment, setIsSavingPayment] = useState(false);
+    const [isResettingPayment, setIsResettingPayment] = useState(false);
 
     const fetchSettings = async () => {
         setLoadingSettings(true);
@@ -216,6 +231,15 @@ export default function SettingsPage() {
         }
     }, [siteSettings?.sellerDetails]);
 
+    useEffect(() => {
+        if (siteSettings?.paymentDetails) {
+            setPaymentDetails(prev => ({
+                ...prev,
+                ...siteSettings.paymentDetails
+            }));
+        }
+    }, [siteSettings?.paymentDetails]);
+
     const handleSaveSellerDetails = async () => {
         if (!sellerDetails.name.trim()) {
             showToast?.("Seller / Company name is required", "warning");
@@ -271,6 +295,59 @@ export default function SettingsPage() {
             showToast?.(error.response?.data?.msg || "Failed to reset seller details", "error");
         } finally {
             setIsResettingSeller(false);
+        }
+    };
+
+    const handleSavePaymentDetails = async () => {
+        const bankAccountRegex = /^[0-9]{9,18}$/;
+        if (paymentDetails.accountNumber && !bankAccountRegex.test(paymentDetails.accountNumber.trim())) {
+            showToast?.("Invalid bank account number (9 to 18 digits required)", "warning");
+            return;
+        }
+
+        const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+        if (paymentDetails.ifscCode && !ifscRegex.test(paymentDetails.ifscCode.trim().toUpperCase())) {
+            showToast?.("Invalid Indian IFSC code format (e.g. HDFC0001234)", "warning");
+            return;
+        }
+
+        const upiRegex = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/;
+        if (paymentDetails.upiId && !upiRegex.test(paymentDetails.upiId.trim())) {
+            showToast?.("Invalid UPI ID format (e.g. username@bank)", "warning");
+            return;
+        }
+
+        setIsSavingPayment(true);
+        try {
+            const res = await api.put('/settings/payment-details', paymentDetails);
+            if (res.data?.paymentDetails) {
+                setPaymentDetails(res.data.paymentDetails);
+            }
+            showToast?.(res.data?.msg || "Payment details updated successfully!", "success");
+            refreshSettings();
+        } catch (error: any) {
+            console.error("Failed to update payment details:", error);
+            showToast?.(error.response?.data?.msg || "Failed to update payment details", "error");
+        } finally {
+            setIsSavingPayment(false);
+        }
+    };
+
+    const handleResetPaymentDetails = async () => {
+        if (!confirm("Are you sure you want to reset payment details back to default values?")) return;
+        setIsResettingPayment(true);
+        try {
+            const res = await api.delete('/settings/payment-details');
+            if (res.data?.paymentDetails) {
+                setPaymentDetails(res.data.paymentDetails);
+            }
+            showToast?.(res.data?.msg || "Payment details reset to default", "success");
+            refreshSettings();
+        } catch (error: any) {
+            console.error("Failed to reset payment details:", error);
+            showToast?.(error.response?.data?.msg || "Failed to reset payment details", "error");
+        } finally {
+            setIsResettingPayment(false);
         }
     };
 
@@ -668,6 +745,136 @@ export default function SettingsPage() {
                             </div>
                         </div>
 
+                        {/* Bank & Payment Details Card */}
+                        <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 space-y-6 col-span-1 md:col-span-2">
+                            <div className="border-b border-slate-100 dark:border-slate-700 pb-4 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                        <CreditCard className="size-5 text-teal-600" /> Bank & Payment Details (Official Invoice Payment Info)
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Configure official payment details. These values are automatically fetched when creating invoices and embedded on public invoice pages and PDFs.
+                                    </p>
+                                </div>
+                                <span className="px-3 py-1 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-xs font-semibold rounded-lg flex items-center gap-1.5">
+                                    <CreditCard className="size-3.5" /> Official Bank Account
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {/* Bank Name */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        Bank Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.bankName || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, bankName: e.target.value })}
+                                        placeholder="e.g. HDFC Bank"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+
+                                {/* Account Number */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        Bank Account Number
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.accountNumber || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, accountNumber: e.target.value })}
+                                        placeholder="50200012345678"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+
+                                {/* Account Holder Name */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        Beneficiary / Account Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.accountName || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, accountName: e.target.value })}
+                                        placeholder="e.g. DDTEC SOLUTIONS PVT LTD"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+
+                                {/* IFSC Code */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        IFSC Code
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.ifscCode || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, ifscCode: e.target.value.toUpperCase() })}
+                                        placeholder="HDFC0001234"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-bold uppercase text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+
+                                {/* UPI ID */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        Official UPI ID (VPA)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.upiId || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, upiId: e.target.value })}
+                                        placeholder="ddtec@hdfcbank"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+
+                                {/* SWIFT / Routing Code */}
+                                <div className="space-y-1.5">
+                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                                        SWIFT / BIC Code (Optional)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={paymentDetails.swiftCode || ""}
+                                        onChange={(e) => setPaymentDetails({ ...paymentDetails, swiftCode: e.target.value.toUpperCase() })}
+                                        placeholder="HDFCINBB"
+                                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-mono font-medium uppercase text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500 transition"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Buttons & Help Notice */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-700">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Used to populate Bank Details & generate dynamic payment QR codes across invoices.
+                                </p>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={handleResetPaymentDetails}
+                                        disabled={isResettingPayment || isSavingPayment}
+                                        className="px-4 py-2 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                                    >
+                                        {isResettingPayment ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
+                                        Reset Default
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleSavePaymentDetails}
+                                        disabled={isSavingPayment || isResettingPayment}
+                                        className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                                    >
+                                        {isSavingPayment ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                                        Save Payment Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         {/* User Onboarding Restrictions Control Card */}
                         <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 space-y-6 col-span-1 md:col-span-2">
                             <div className="border-b border-slate-100 dark:border-slate-700 pb-4 flex flex-wrap items-center justify-between gap-2">
@@ -752,17 +959,18 @@ export default function SettingsPage() {
                                     <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
                                         Secret Invitation Code (Users must provide this code during registration)
                                     </label>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-col sm:flex-row gap-2.5">
                                         <input
                                             type="text"
                                             value={siteSettings.onboarding?.inviteCode || 'DDTEC-INVITE-2026'}
                                             onChange={(e) => updateOnboardingSetting('inviteCode', e.target.value.toUpperCase())}
-                                            className="flex-1 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-teal-500 outline-none"
+                                            className="flex-1 min-w-0 w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-teal-500 outline-none"
+                                            placeholder="Enter invitation code..."
                                         />
                                         <button
                                             type="button"
                                             onClick={() => saveOnboardingConfig()}
-                                            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition"
+                                            className="w-full sm:w-auto px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer text-center"
                                         >
                                             Save Code
                                         </button>
@@ -775,17 +983,18 @@ export default function SettingsPage() {
                                     <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
                                         Custom Registration Closed Message
                                     </label>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-col sm:flex-row gap-2.5">
                                         <input
                                             type="text"
                                             value={siteSettings.onboarding?.closedMessage || 'New user onboarding is currently restricted by administrator.'}
                                             onChange={(e) => updateOnboardingSetting('closedMessage', e.target.value)}
-                                            className="flex-1 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none"
+                                            className="flex-1 min-w-0 w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none"
+                                            placeholder="Enter registration closed message..."
                                         />
                                         <button
                                             type="button"
                                             onClick={() => saveOnboardingConfig()}
-                                            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition"
+                                            className="w-full sm:w-auto px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition whitespace-nowrap shrink-0 cursor-pointer text-center"
                                         >
                                             Save Message
                                         </button>

@@ -40,11 +40,22 @@ export interface SellerDetailsSettings {
     logo?: string;
 }
 
+export interface PaymentDetailsSettings {
+    bankName?: string;
+    accountNumber?: string;
+    accountName?: string;
+    ifscCode?: string;
+    swiftCode?: string;
+    routingCode?: string;
+    upiId?: string;
+}
+
 export interface SiteSettings {
     components: ComponentSettings;
     onboarding?: OnboardingSettings;
     delivery?: DeliverySettings;
     sellerDetails?: SellerDetailsSettings;
+    paymentDetails?: PaymentDetailsSettings;
     quotationLogoUrl?: string;
 }
 
