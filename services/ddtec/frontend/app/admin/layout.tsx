@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 collapsed={isSidebarCollapsed}
                 onToggleCollapsed={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
             />
-            <main className={`flex-1 min-w-0 p-8 pt-24 transition-all duration-300 ${isSidebarCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
+            <main className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pt-20 sm:pt-24 transition-all duration-300 ${isSidebarCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
                 {children}
             </main>
         </div>

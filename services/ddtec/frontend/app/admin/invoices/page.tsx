@@ -261,6 +261,9 @@ function AdminInvoicesContent() {
 
     // Client & Product catalogs for auto-picker
     const [clientsList, setClientsList] = useState<ClientOption[]>([]);
+    const [clientSearch, setClientSearch] = useState("");
+    const [isClientPickerOpen, setIsClientPickerOpen] = useState(false);
+    const clientPickerRef = useRef<HTMLDivElement>(null);
     const [productsList, setProductsList] = useState<ProductOption[]>([]);
     const [selectedCatalogProduct, setSelectedCatalogProduct] = useState<string>("");
     const [productSearch, setProductSearch] = useState("");
@@ -349,6 +352,21 @@ function AdminInvoicesContent() {
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, [isProductPickerOpen]);
+
+    // Close client picker dropdown on click outside
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (clientPickerRef.current && !clientPickerRef.current.contains(e.target as Node)) {
+                setIsClientPickerOpen(false);
+            }
+        }
+        if (isClientPickerOpen) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [isClientPickerOpen]);
 
     const fetchSellerDetails = async () => {
         try {
@@ -533,6 +551,20 @@ function AdminInvoicesContent() {
             return nameMatch || hsnMatch;
         });
     }, [availableProducts, productSearch]);
+
+    // Filter clients for quick fill by search query
+    const filteredClients = useMemo(() => {
+        const query = clientSearch.trim().toLowerCase();
+        if (!query) return clientsList;
+        return clientsList.filter((c) => {
+            const nameMatch = c.name?.toLowerCase().includes(query);
+            const compMatch = c.company?.toLowerCase().includes(query);
+            const emailMatch = c.email?.toLowerCase().includes(query);
+            const phoneMatch = c.phone?.toLowerCase().includes(query);
+            const gstinMatch = c.gstin?.toLowerCase().includes(query);
+            return Boolean(nameMatch || compMatch || emailMatch || phoneMatch || gstinMatch);
+        });
+    }, [clientsList, clientSearch]);
 
     // Line item editing handlers
     const updateItem = (index: number, patch: Partial<InvoiceItem>) => {
@@ -984,6 +1016,9 @@ function AdminInvoicesContent() {
         });
         setItems([{ itemDescription: "", hsnCode: "", qty: 1, price: 0, amount: 0 }]);
         setSelectedCatalogProduct("");
+        setProductSearch("");
+        setClientSearch("");
+        setIsClientPickerOpen(false);
         setDiscount(0);
         setTaxRate(18);
         fetchSellerDetails();
@@ -1022,25 +1057,25 @@ function AdminInvoicesContent() {
     };
 
     return (
-        <div className="space-y-6 w-full">
+        <div className="space-y-4 sm:space-y-5 w-full">
             {/* Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-                        <Receipt className="size-7 text-teal-600 dark:text-teal-400" />
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2 sm:gap-2.5">
+                        <Receipt className="size-6 sm:size-7 text-teal-600 dark:text-teal-400" />
                         Invoices & Billing
                     </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1">
                         Create dashed-border A4 invoices with unique public share links, persistent DB storage, and instant PDF downloads.
                     </p>
                 </div>
 
                 {/* Tab Switcher Buttons */}
-                <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 w-fit">
+                <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 w-fit">
                     <button
                         type="button"
                         onClick={() => handleTabChange("create")}
-                        className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                             activeTab === "create"
                                 ? "bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-sm font-bold"
                                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -1052,7 +1087,7 @@ function AdminInvoicesContent() {
                     <button
                         type="button"
                         onClick={() => handleTabChange("list")}
-                        className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                             activeTab === "list"
                                 ? "bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-sm font-bold"
                                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -1066,11 +1101,11 @@ function AdminInvoicesContent() {
 
             {/* TAB 1: CREATE INVOICE */}
             {activeTab === "create" && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 xl:gap-8 items-start">
                     {/* Left Column: Input Form (7 cols on lg/xl) */}
                     <form
                         onSubmit={handleSaveInvoice}
-                        className="lg:col-span-7 space-y-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm"
+                        className="lg:col-span-7 space-y-4 sm:space-y-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 shadow-sm"
                     >
                         {/* Section: Invoice Terms / Meta */}
                         <div>
@@ -1136,29 +1171,114 @@ function AdminInvoicesContent() {
                         </div>
 
                         {/* Section: Client (To / Buyer) */}
-                        <div className="border-t border-slate-100 dark:border-slate-800 pt-5">
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                 <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                                     <User className="size-4 text-teal-600 dark:text-teal-400" />
                                     <span>Bill To (Client / Customer)</span>
                                 </h2>
                                 {clientsList.length > 0 && (
-                                    <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
-                                        <span className="text-xs text-slate-400 shrink-0">Quick fill:</span>
-                                        <select
-                                            onChange={(e) => handleSelectClient(e.target.value)}
-                                            defaultValue=""
-                                            className="flex-1 sm:w-64 min-w-0 max-w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 truncate focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 cursor-pointer"
-                                        >
-                                            <option value="" disabled>
-                                                Select Client...
-                                            </option>
-                                            {clientsList.map((c) => (
-                                                <option key={c._id} value={c._id}>
-                                                    {c.name} {c.company ? `(${c.company})` : ""}
-                                                </option>
-                                            ))}
-                                        </select>
+                                    <div className="relative w-full sm:w-auto" ref={clientPickerRef}>
+                                        <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                                            <span className="text-xs text-slate-400 shrink-0">Quick fill:</span>
+                                            <div className="relative flex-1 sm:w-64 min-w-0">
+                                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search client or company..."
+                                                    value={clientSearch}
+                                                    onChange={(e) => {
+                                                        setClientSearch(e.target.value);
+                                                        if (!isClientPickerOpen) setIsClientPickerOpen(true);
+                                                    }}
+                                                    onFocus={() => setIsClientPickerOpen(true)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Escape") {
+                                                            setIsClientPickerOpen(false);
+                                                        }
+                                                    }}
+                                                    className="w-full pl-8 pr-7 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all truncate"
+                                                />
+                                                {clientSearch ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setClientSearch("");
+                                                            setIsClientPickerOpen(true);
+                                                        }}
+                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                                        title="Clear search"
+                                                    >
+                                                        <X className="size-3.5" />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setIsClientPickerOpen(!isClientPickerOpen)}
+                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                                        title="Toggle client list"
+                                                    >
+                                                        <ChevronDown className={`size-3.5 transition-transform duration-200 ${isClientPickerOpen ? "rotate-180" : ""}`} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Dropdown Menu Popup */}
+                                        {isClientPickerOpen && (
+                                            <div className="absolute left-0 sm:left-auto right-0 top-full mt-1.5 w-full sm:w-80 max-h-64 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-50 py-1 divide-y divide-slate-100 dark:divide-slate-800 animate-in fade-in zoom-in-95 duration-100">
+                                                <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-[11px] font-medium text-slate-400">
+                                                    <span>Clients ({filteredClients.length})</span>
+                                                    <span>Click to fill</span>
+                                                </div>
+                                                {filteredClients.length === 0 ? (
+                                                    <div className="px-4 py-4 text-xs text-slate-400 text-center">
+                                                        No clients found matching &ldquo;{clientSearch}&rdquo;
+                                                    </div>
+                                                ) : (
+                                                    filteredClients.map((c) => (
+                                                        <button
+                                                            key={c._id}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                handleSelectClient(c._id);
+                                                                setClientSearch(`${c.name}${c.company ? ` (${c.company})` : ""}`);
+                                                                setIsClientPickerOpen(false);
+                                                            }}
+                                                            className="w-full text-left px-3 py-2 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition flex items-center justify-between gap-2 group cursor-pointer"
+                                                        >
+                                                            <div className="min-w-0 flex-1">
+                                                                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 truncate">
+                                                                    {c.name}
+                                                                </p>
+                                                                <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                                                    {c.company && (
+                                                                        <span className="truncate text-teal-600 dark:text-teal-400 font-medium">
+                                                                            {c.company}
+                                                                        </span>
+                                                                    )}
+                                                                    {c.gstin && (
+                                                                        <span className="font-mono text-[10px] text-slate-400">
+                                                                            {c.company ? "•" : ""} GST: {c.gstin}
+                                                                        </span>
+                                                                    )}
+                                                                    {c.email && !c.company && !c.gstin && (
+                                                                        <span className="truncate text-slate-400 text-[10px]">
+                                                                            {c.email}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                            {c.phone && (
+                                                                <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                                                                    {c.phone}
+                                                                </span>
+                                                            )}
+                                                        </button>
+                                                    ))
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -1414,7 +1534,7 @@ function AdminInvoicesContent() {
                         </div>
 
                         {/* Section: Line Items */}
-                        <div className="border-t border-slate-100 dark:border-slate-800 pt-5">
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                 <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                                     <ShoppingBag className="size-4 text-teal-600 dark:text-teal-400" />
@@ -1643,7 +1763,7 @@ function AdminInvoicesContent() {
                         </div>
 
                         {/* Section: Discount, Tax & Summary */}
-                        <div className="border-t border-slate-100 dark:border-slate-800 pt-5">
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
                                 <Sparkles className="size-4 text-teal-600 dark:text-teal-400" />
                                 Adjustments & Taxes
@@ -1714,7 +1834,7 @@ function AdminInvoicesContent() {
                         </div>
 
                         {/* Section: Payment Details & Notes */}
-                        <div className="border-t border-slate-100 dark:border-slate-800 pt-5">
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
                                 <CreditCard className="size-4 text-teal-600 dark:text-teal-400" />
                                 Payment Info & Terms
@@ -1858,7 +1978,7 @@ function AdminInvoicesContent() {
                         </div>
 
                         {/* Dashed Border Card Matching invoice-generator.prolab.sh */}
-                        <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 shadow-sm text-slate-800 dark:text-slate-100 text-xs">
+                        <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 shadow-sm text-slate-800 dark:text-slate-100 text-xs">
                             {/* Terms Header */}
                             <div className="border-b border-dashed border-slate-200 dark:border-slate-700/80 pb-4 mb-4 grid grid-cols-2 gap-2">
                                 <div>
@@ -2154,9 +2274,9 @@ function AdminInvoicesContent() {
 
             {/* TAB 2: ALL INVOICES LIST */}
             {activeTab === "list" && (
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                     {/* Filter and Search Bar */}
-                    <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                         <div className="relative flex-1 max-w-md">
                             <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
@@ -2204,7 +2324,7 @@ function AdminInvoicesContent() {
                     </div>
 
                     {/* Table / List View */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl sm:rounded-2xl shadow-sm">
                         {loadingInvoices ? (
                             <div className="py-16 text-center text-slate-400 text-xs">
                                 <RefreshCw className="size-6 animate-spin mx-auto mb-2 text-teal-600 dark:text-teal-400" />
