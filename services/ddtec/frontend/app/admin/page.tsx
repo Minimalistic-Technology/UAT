@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useAuth } from "../_context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -3534,4 +3534,10 @@ function StatCard({ title, value, icon, bg }: { title: string, value: string | n
     );
 }
 
-export default AdminDashboard;
+export default function AdminPage() {
+    return (
+        <Suspense fallback={null}>
+            <AdminDashboard />
+        </Suspense>
+    );
+}
