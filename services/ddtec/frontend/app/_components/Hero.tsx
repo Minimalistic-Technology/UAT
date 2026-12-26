@@ -23,44 +23,44 @@ const heroSlides = [
     title: "BOPP Tape &",
     highlightText: "Stretch Film",
     subtitle:
-      "2\" & 3\" BOPP tape (60-300 metre) aur 4\"-18\" stretch film (23 & 52 micron) - Mulund, Mumbai se, delivery all over India.",
+      "2\" & 3\" BOPP tape (60-300 metres) and 4\"-18\" stretch film (23 & 52 micron), supplied from Mulund, Mumbai with delivery all over India.",
     badge: "Mulund, Mumbai | Delivery All Over India",
     image:
       "https://images.pexels.com/photos/10834810/pexels-photo-10834810.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20BOPP%20tape%20%2F%20stretch%20film%20ki%20enquiry%20karni%20hai",
-    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryText: "View Products",
     ctaSecondaryLink: "/shop",
   },
   {
     id: 2,
-    title: "Apne Brand wala",
+    title: "Your Brand on",
     highlightText: "Printed Tape",
     subtitle:
-      "Customized printed BOPP tape - single, 2 ya 3 colour printing. 2\" = 72 pcs/box, 3\" = 48 pcs/box.",
-    badge: "MOQ Sirf 1 Box",
+      "Customized printed BOPP tape with single, 2 or 3 colour printing. 2\" = 72 pcs/box, 3\" = 48 pcs/box.",
+    badge: "MOQ: Just 1 Box",
     image:
       "https://images.pexels.com/photos/9594430/pexels-photo-9594430.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20customized%20printed%20tape%20ki%20enquiry%20karni%20hai",
-    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryText: "View Products",
     ctaSecondaryLink: "/shop",
   },
   {
     id: 3,
     title: "Packaging Material,",
-    highlightText: "Ek Hi Jagah",
+    highlightText: "All in One Place",
     subtitle:
-      "Manufacturers, e-commerce sellers aur packers ke liye bulk packaging supply - regular orders, sahi rate, time par delivery.",
+      "Bulk packaging supply for manufacturers, e-commerce sellers and packers - regular orders, fair rates, on-time delivery.",
     badge: "Bulk Orders Welcome",
     image:
       "https://images.pexels.com/photos/6169182/pexels-photo-6169182.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20bulk%20packaging%20material%20ki%20enquiry%20karni%20hai",
-    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryText: "View Products",
     ctaSecondaryLink: "/shop",
   },
 ];
