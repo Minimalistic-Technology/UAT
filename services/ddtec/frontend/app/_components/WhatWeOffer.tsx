@@ -3,32 +3,32 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Drill, Axe, Cog, Wrench, ArrowRight } from "lucide-react";
+import { Package, Layers, Printer, Boxes, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tools = [
   {
-    icon: <Drill className="size-8 text-teal-100" />,
-    title: "Drill Bits",
-    desc: "Precision drilling tools for heavy-duty industrial application.",
+    icon: <Package className="size-8 text-teal-100" />,
+    title: "BOPP Tape",
+    desc: "2\" & 3\" width, 60-300 metres, 38-55 micron for strong carton sealing.",
     bg: "bg-teal-500"
   },
   {
-    icon: <Axe className="size-8 text-emerald-100" />,
-    title: "Wood Cutters",
-    desc: "Razor-sharp blades for clean, smooth and effortless cutting.",
+    icon: <Layers className="size-8 text-emerald-100" />,
+    title: "Stretch Film",
+    desc: "4\" to 18\" width, 23 & 52 micron, transparent and black for pallet wrapping.",
     bg: "bg-emerald-500"
   },
   {
-    icon: <Cog className="size-8 text-cyan-100" />,
-    title: "Grinding Tools",
-    desc: "Durable abrasives ensuring the perfect finish every time.",
+    icon: <Printer className="size-8 text-cyan-100" />,
+    title: "Customized Printed Tape",
+    desc: "Your logo on every carton. Single, 2 or 3 colour printing, MOQ just 1 box.",
     bg: "bg-cyan-500"
   },
   {
-    icon: <Wrench className="size-8 text-blue-100" />,
-    title: "Fasteners",
-    desc: "High-strength industrial fasteners you can trust with your life.",
+    icon: <Boxes className="size-8 text-blue-100" />,
+    title: "Bulk Packaging Supply",
+    desc: "Regular bulk supply from Mulund, Mumbai with delivery all over India.",
     bg: "bg-blue-500"
   },
 ];
@@ -77,7 +77,7 @@ const WhatWeOffer: React.FC = () => {
             transition={{ delay: 0.2 }}
             className="text-slate-600 dark:text-slate-400 text-lg"
           >
-            Premium tools engineered for the most demanding tasks.
+            Packaging material for manufacturers, e-commerce sellers and packers.
           </motion.p>
         </div>
 
@@ -111,7 +111,7 @@ const WhatWeOffer: React.FC = () => {
                 onClick={(e) => handleScroll(e, "/#shop")}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-teal-600 dark:text-teal-400 group-hover:text-teal-500 transition-colors relative z-10"
               >
-                Shop Now <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                View Products <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </motion.div>
           ))}

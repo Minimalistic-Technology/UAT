@@ -2,23 +2,23 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Users, Wrench } from "lucide-react";
+import { ShieldCheck, Boxes, Truck } from "lucide-react";
 
 const features = [
   {
     icon: <ShieldCheck className="size-6 text-teal-500" />,
-    title: "Uncompromising Quality",
-    description: "Every tool undergoes rigorous testing to meet industrial standards.",
+    title: "Consistent Quality",
+    description: "Proper micron and length in every roll, so your packing stays strong and secure.",
   },
   {
-    icon: <Users className="size-6 text-teal-500" />,
-    title: "Customer Focused",
-    description: "Built with the feedback of thousands of professional tradespeople.",
+    icon: <Boxes className="size-6 text-teal-500" />,
+    title: "Bulk Orders Welcome",
+    description: "Regular supply for manufacturers, e-commerce sellers and packers, at fair rates.",
   },
   {
-    icon: <Wrench className="size-6 text-teal-500" />,
-    title: "Precision Engineering",
-    description: "Designed for accuracy, durability, and maximum efficiency.",
+    icon: <Truck className="size-6 text-teal-500" />,
+    title: "Delivery All Over India",
+    description: "Based in Mulund, Mumbai, with dispatch and delivery across India.",
   },
 ];
 
@@ -40,15 +40,15 @@ const WhoWeAre: React.FC = () => {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-sm font-bold tracking-wider text-teal-600 uppercase mb-2">
-                About DDTEC
+                About D D Tec
               </h2>
               <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">
-                Empowering Professionals Since 2024
+                Packaging Material Supplier in Mulund, Mumbai
               </h3>
               <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
-                DDTEC is a trusted manufacturer of professional power tools, delivering
-                industrial-grade quality to workshops worldwide. We believe in building
-                tools that work as hard as you do.
+                D D Tec supplies BOPP tape, stretch film and customized printed BOPP tape
+                from Mulund, Mumbai, with delivery all over India. Rates change daily,
+                so message us on WhatsApp for today's rate for your size and quantity.
               </p>
 
               <div className="space-y-6">
@@ -91,7 +91,7 @@ const WhoWeAre: React.FC = () => {
               <div className="relative bg-slate-100 dark:bg-slate-800 rounded-2xl p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
                 {/* Abstract representation of a tool or workshop */}
                 <div className="w-64 h-64 md:w-80 md:h-80 flex items-center justify-center text-9xl">
-                  🛠️
+                  📦
                 </div>
                 <div className="absolute -bottom-6 -left-6 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 flex items-center gap-3">
                   <div className="flex -space-x-3">
@@ -100,8 +100,8 @@ const WhoWeAre: React.FC = () => {
                     ))}
                   </div>
                   <div className="text-xs font-semibold">
-                    <span className="block text-slate-900 dark:text-white">10k+</span>
-                    <span className="text-slate-500">Happy Users</span>
+                    <span className="block text-slate-900 dark:text-white">Mulund, Mumbai</span>
+                    <span className="text-slate-500">Delivery All Over India</span>
                   </div>
                 </div>
               </div>
