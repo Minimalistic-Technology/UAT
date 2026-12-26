@@ -7,6 +7,8 @@
 // kar nahi dikhaya gaya hai kyunki rate daily change hota hai — customer
 // WhatsApp par enquiry karke us din ka rate lega.
 
+import { BOPP_TAPE_IMAGE, STRETCH_FILM_IMAGE, PRINTED_TAPE_IMAGE } from "./productImages";
+
 export interface CatalogueProduct {
     id: string;
     name: string;
@@ -25,7 +27,7 @@ export const catalogueProducts: CatalogueProduct[] = [
         name: "BOPP Tape",
         tagline: "Strong sealing tape for cartons and dispatch packing",
         image:
-            "https://images.pexels.com/photos/9594430/pexels-photo-9594430.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            BOPP_TAPE_IMAGE,
         specs: [
             'Width: 2" & 3"',
             "Length: 60-300 metres",
@@ -40,7 +42,7 @@ export const catalogueProducts: CatalogueProduct[] = [
         name: "Stretch Film",
         tagline: "Wrapper film for pallets, furniture, doors and machinery dispatch",
         image:
-            "https://images.pexels.com/photos/10834810/pexels-photo-10834810.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            STRETCH_FILM_IMAGE,
         specs: [
             'Width: 4", 6", 8", 12" & 18"',
             "Thickness: 23 & 52 micron",
@@ -55,7 +57,7 @@ export const catalogueProducts: CatalogueProduct[] = [
         name: "Customized Printed BOPP Tape",
         tagline: "Your brand name and logo printed on every carton you send",
         image:
-            "https://images.pexels.com/photos/6169182/pexels-photo-6169182.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            PRINTED_TAPE_IMAGE,
         specs: [
             "Printing: single, 2 or 3 colours",
             '2" = 72 pcs/box, 3" = 48 pcs/box',
