@@ -16,6 +16,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
+import { BOPP_TAPE_IMAGE, STRETCH_FILM_IMAGE, PRINTED_TAPE_IMAGE } from "./productImages";
 
 const heroSlides = [
   {
@@ -25,8 +26,7 @@ const heroSlides = [
     subtitle:
       "2\" & 3\" BOPP tape (60-300 metres) and 4\"-18\" stretch film (23 & 52 micron), supplied from Mulund, Mumbai with delivery all over India.",
     badge: "Mulund, Mumbai | Delivery All Over India",
-    image:
-      "https://images.pexels.com/photos/10834810/pexels-photo-10834810.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    image: BOPP_TAPE_IMAGE,
     ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20BOPP%20tape%20%2F%20stretch%20film%20ki%20enquiry%20karni%20hai",
@@ -40,8 +40,7 @@ const heroSlides = [
     subtitle:
       "Customized printed BOPP tape with single, 2 or 3 colour printing. 2\" = 72 pcs/box, 3\" = 48 pcs/box.",
     badge: "MOQ: Just 1 Box",
-    image:
-      "https://images.pexels.com/photos/9594430/pexels-photo-9594430.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    image: PRINTED_TAPE_IMAGE,
     ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20customized%20printed%20tape%20ki%20enquiry%20karni%20hai",
@@ -55,8 +54,7 @@ const heroSlides = [
     subtitle:
       "Bulk packaging supply for manufacturers, e-commerce sellers and packers - regular orders, fair rates, on-time delivery.",
     badge: "Bulk Orders Welcome",
-    image:
-      "https://images.pexels.com/photos/6169182/pexels-photo-6169182.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    image: STRETCH_FILM_IMAGE,
     ctaPrimaryText: "Enquire on WhatsApp",
     ctaPrimaryLink:
       "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20bulk%20packaging%20material%20ki%20enquiry%20karni%20hai",
