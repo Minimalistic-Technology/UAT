@@ -10,83 +10,58 @@ import {
   ChevronRight,
   Pause,
   Play,
-  Hammer,
-  Wrench,
-  Settings,
-  Drill,
+  Package,
+  Truck,
+  ShieldCheck,
+  Boxes,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 
 const heroSlides = [
   {
     id: 1,
-    title: "Tools Built for",
-    highlightText: "True Professionals",
+    title: "BOPP Tape &",
+    highlightText: "Stretch Film",
     subtitle:
-      "Experience precision-crafted power tools designed for maximum performance, unwavering reliability, and lifetime longevity.",
-    badge: "Industrial Grade Excellence",
+      "2\" & 3\" BOPP tape (60-300 metre) aur 4\"-18\" stretch film (23 & 52 micron) - Mulund, Mumbai se, delivery all over India.",
+    badge: "Mulund, Mumbai | Delivery All Over India",
     image:
-      "https://images.pexels.com/photos/162553/keys-workshop-mechanic-tools-162553.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "Shop Collection",
-    ctaPrimaryLink: "/shop",
-    ctaSecondaryText: "Explore Offerings",
-    ctaSecondaryLink: "/what",
+      "https://images.pexels.com/photos/10834810/pexels-photo-10834810.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryLink:
+      "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20BOPP%20tape%20%2F%20stretch%20film%20ki%20enquiry%20karni%20hai",
+    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryLink: "/shop",
   },
   {
     id: 2,
-    title: "Heavy Duty Power &",
-    highlightText: "Unmatched Precision",
+    title: "Apne Brand wala",
+    highlightText: "Printed Tape",
     subtitle:
-      "Engineered to withstand extreme job site environments with high-torque brushless motors and ergonomic designs.",
-    badge: "Next-Gen Power Tech",
+      "Customized printed BOPP tape - single, 2 ya 3 colour printing. 2\" = 72 pcs/box, 3\" = 48 pcs/box.",
+    badge: "MOQ Sirf 1 Box",
     image:
-      "https://images.pexels.com/photos/209251/pexels-photo-209251.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "View Power Tools",
-    ctaPrimaryLink: "/shop",
-    ctaSecondaryText: "Who We Are",
-    ctaSecondaryLink: "/who",
+      "https://images.pexels.com/photos/9594430/pexels-photo-9594430.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryLink:
+      "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20customized%20printed%20tape%20ki%20enquiry%20karni%20hai",
+    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryLink: "/shop",
   },
   {
     id: 3,
-    title: "Master Metalwork &",
-    highlightText: "Cutting Solutions",
+    title: "Packaging Material,",
+    highlightText: "Ek Hi Jagah",
     subtitle:
-      "Deliver effortless cuts, grinding, and shaping with advanced heat resistance and ultra-durable alloy blades.",
-    badge: "High Performance Cutting",
+      "Manufacturers, e-commerce sellers aur packers ke liye bulk packaging supply - regular orders, sahi rate, time par delivery.",
+    badge: "Bulk Orders Welcome",
     image:
-      "https://images.pexels.com/photos/1249611/pexels-photo-1249611.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "Discover Equipment",
-    ctaPrimaryLink: "/shop",
-    ctaSecondaryText: "View Offerings",
-    ctaSecondaryLink: "/what",
-  },
-  {
-    id: 4,
-    title: "Craftsman Precision",
-    highlightText: "Hardware & Kits",
-    subtitle:
-      "Complete toolsets designed with non-slip ergonomic grips and aerospace-grade steel for uncompromising reliability.",
-    badge: "Professional Workshop Grade",
-    image:
-      "https://images.pexels.com/photos/257736/pexels-photo-257736.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "Browse Tool Kits",
-    ctaPrimaryLink: "/shop",
-    ctaSecondaryText: "Get In Touch",
-    ctaSecondaryLink: "/contact",
-  },
-  {
-    id: 5,
-    title: "Innovative Engineering",
-    highlightText: "For Heavy Duty Jobs",
-    subtitle:
-      "Empowering contractors and fabricators with smart diagnostic machinery and industrial construction solutions.",
-    badge: "Industry Standard 2026",
-    image:
-      "https://images.pexels.com/photos/5691622/pexels-photo-5691622.jpeg?auto=compress&cs=tinysrgb&w=1600",
-    ctaPrimaryText: "Explore Shop",
-    ctaPrimaryLink: "/shop",
-    ctaSecondaryText: "Learn More",
-    ctaSecondaryLink: "/what",
+      "https://images.pexels.com/photos/6169182/pexels-photo-6169182.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    ctaPrimaryText: "WhatsApp par Enquiry Karo",
+    ctaPrimaryLink:
+      "https://wa.me/917777099930?text=Hello%20D%20D%20Tec%2C%20muje%20bulk%20packaging%20material%20ki%20enquiry%20karni%20hai",
+    ctaSecondaryText: "Products Dekho",
+    ctaSecondaryLink: "/shop",
   },
 ];
 
@@ -186,14 +161,14 @@ export default function Hero() {
   const currentSlide = heroSlides[currentIndex];
 
   const backgroundIcons = [
-    { Icon: Hammer, top: "20%", left: "10%", rotate: 15, size: 48, depth: 20 },
-    { Icon: Drill, top: "15%", left: "85%", rotate: -20, size: 56, depth: 30 },
-    { Icon: Wrench, top: "70%", left: "15%", rotate: 45, size: 52, depth: 15 },
-    { Icon: Settings, top: "80%", left: "80%", rotate: -10, size: 64, depth: 25 },
-    { Icon: Hammer, top: "10%", left: "50%", rotate: 10, size: 40, depth: 10 },
-    { Icon: Drill, top: "45%", left: "5%", rotate: -30, size: 48, depth: 35 },
-    { Icon: Wrench, top: "50%", left: "90%", rotate: 10, size: 44, depth: 20 },
-    { Icon: Settings, top: "90%", left: "40%", rotate: 20, size: 50, depth: 15 },
+    { Icon: Package, top: "20%", left: "10%", rotate: 15, size: 48, depth: 20 },
+    { Icon: Truck, top: "15%", left: "85%", rotate: -20, size: 56, depth: 30 },
+    { Icon: ShieldCheck, top: "70%", left: "15%", rotate: 45, size: 52, depth: 15 },
+    { Icon: Boxes, top: "80%", left: "80%", rotate: -10, size: 64, depth: 25 },
+    { Icon: Package, top: "10%", left: "50%", rotate: 10, size: 40, depth: 10 },
+    { Icon: Truck, top: "45%", left: "5%", rotate: -30, size: 48, depth: 35 },
+    { Icon: ShieldCheck, top: "50%", left: "90%", rotate: 10, size: 44, depth: 20 },
+    { Icon: Boxes, top: "90%", left: "40%", rotate: 20, size: 50, depth: 15 },
   ];
 
   const slideVariants = {
@@ -254,9 +229,9 @@ export default function Hero() {
         </AnimatePresence>
 
         {/* Gradient Overlays for High Legibility & Dark Theme Polish */}
-        {/* <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/50 z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/50 z-10 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-transparent to-slate-950/80 z-10 pointer-events-none" />
-        <div className="absolute inset-0 bg-teal-950/20 mix-blend-overlay z-10 pointer-events-none" /> */}
+        <div className="absolute inset-0 bg-teal-950/20 mix-blend-overlay z-10 pointer-events-none" />
       </div>
 
       {/* Floating Parallax Icons */}
@@ -278,6 +253,48 @@ export default function Hero() {
           />
         </div>
       )}
+
+      {/* Headline + CTA overlay */}
+      <div className="relative z-20 mx-auto max-w-5xl px-6 text-center">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide.id}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45 }}
+          >
+            <span className="inline-block rounded-full border border-teal-400/40 bg-teal-500/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-teal-200 backdrop-blur-sm sm:text-sm">
+              {currentSlide.badge}
+            </span>
+            <h1 className="mt-6 text-4xl font-bold leading-tight text-white drop-shadow-lg sm:text-6xl">
+              {currentSlide.title}{" "}
+              <span className="text-teal-400">{currentSlide.highlightText}</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base text-slate-100 drop-shadow sm:text-lg">
+              {currentSlide.subtitle}
+            </p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a
+                href={currentSlide.ctaPrimaryLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-teal-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-teal-500/30 transition hover:bg-teal-400"
+              >
+                {currentSlide.ctaPrimaryText}
+                <ArrowRight className="size-5" />
+              </a>
+              <a
+                href={currentSlide.ctaSecondaryLink}
+                onClick={(e) => handleScroll(e, currentSlide.ctaSecondaryLink)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+              >
+                {currentSlide.ctaSecondaryText}
+              </a>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {/* Navigation Arrow Controls */}
       <button
