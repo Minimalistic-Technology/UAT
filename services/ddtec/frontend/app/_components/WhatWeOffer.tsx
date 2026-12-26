@@ -10,24 +10,28 @@ const tools = [
   {
     icon: <Package className="size-8 text-teal-100" />,
     title: "BOPP Tape",
+    href: "/bopp-tape",
     desc: "2\" & 3\" width, 60-300 metres, 38-55 micron for strong carton sealing.",
     bg: "bg-teal-500"
   },
   {
     icon: <Layers className="size-8 text-emerald-100" />,
     title: "Stretch Film",
+    href: "/stretch-film",
     desc: "4\" to 18\" width, 23 & 52 micron, transparent and black for pallet wrapping.",
     bg: "bg-emerald-500"
   },
   {
     icon: <Printer className="size-8 text-cyan-100" />,
     title: "Customized Printed Tape",
+    href: "/customized-printed-tape",
     desc: "Your logo on every carton. Single, 2 or 3 colour printing, MOQ just 1 box.",
     bg: "bg-cyan-500"
   },
   {
     icon: <Boxes className="size-8 text-blue-100" />,
     title: "Bulk Packaging Supply",
+    href: "/#shop",
     desc: "Regular bulk supply from Mulund, Mumbai with delivery all over India.",
     bg: "bg-blue-500"
   },
@@ -107,8 +111,8 @@ const WhatWeOffer: React.FC = () => {
               </p>
 
               <Link
-                href="/#shop"
-                onClick={(e) => handleScroll(e, "/#shop")}
+                href={tool.href}
+                onClick={(e) => handleScroll(e, tool.href)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-teal-600 dark:text-teal-400 group-hover:text-teal-500 transition-colors relative z-10"
               >
                 View Products <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />

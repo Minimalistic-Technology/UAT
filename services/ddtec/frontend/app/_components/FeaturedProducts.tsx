@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 // TODO (backend baad mein add karenge): Backend API abhi comment ki hui hai.
 // Pehle featured products yahan se aate the:
@@ -42,7 +43,7 @@ export default function FeaturedProducts() {
                                 )}
                             </div>
                             <div className="p-5">
-                                <h3 className="text-lg font-bold text-white">{product.name}</h3>
+                                <h3 className="text-lg font-bold text-white"><Link href={`/${product.id}`} className="hover:text-teal-400">{product.name}</Link></h3>
                                 <p className="mt-1 text-sm text-slate-300">{product.specs.join(" | ")}</p>
                                 <a
                                     href={whatsappLink(product)}
@@ -53,6 +54,12 @@ export default function FeaturedProducts() {
                                     Enquire on WhatsApp
                                     <ArrowRight className="size-4" />
                                 </a>
+                                <Link
+                                    href={`/${product.id}`}
+                                    className="ml-3 mt-4 inline-flex items-center gap-2 rounded-full border border-teal-500 px-5 py-2.5 text-sm font-semibold text-teal-400 transition hover:bg-teal-900/30"
+                                >
+                                    View Details
+                                </Link>
                             </div>
                         </article>
                     ))}

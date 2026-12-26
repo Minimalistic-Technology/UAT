@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 // TODO (backend baad mein add karenge): Backend APIs abhi comment ki hui hain.
 // Pehle yahan se products/categories API se aate the:
@@ -53,7 +54,7 @@ function ShopSectionContent() {
                             </div>
                             <div className="p-6">
                                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                                    {product.name}
+                                    <Link href={`/${product.id}`} className="hover:text-teal-600">{product.name}</Link>
                                 </h3>
                                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                                     {product.tagline}
@@ -78,6 +79,12 @@ function ShopSectionContent() {
                                     Enquire on WhatsApp
                                     <ArrowRight className="size-5" />
                                 </a>
+                                <Link
+                                    href={`/${product.id}`}
+                                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-teal-600 px-6 py-3 font-semibold text-teal-700 transition hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-900/20"
+                                >
+                                    View Details
+                                </Link>
                             </div>
                         </article>
                     ))}
