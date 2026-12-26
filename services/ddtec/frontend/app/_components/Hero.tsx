@@ -222,16 +222,15 @@ export default function Hero() {
               alt={currentSlide.title}
               fill
               priority
-              className="object-cover object-center"
+              className="object-cover object-center brightness-110"
               sizes="100vw"
             />
           </motion.div>
         </AnimatePresence>
 
         {/* Gradient Overlays for High Legibility & Dark Theme Polish */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/50 z-10 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-transparent to-slate-950/80 z-10 pointer-events-none" />
-        <div className="absolute inset-0 bg-teal-950/20 mix-blend-overlay z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/35 to-slate-950/15 z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/45 via-transparent to-slate-950/45 z-10 pointer-events-none" />
       </div>
 
       {/* Floating Parallax Icons */}
