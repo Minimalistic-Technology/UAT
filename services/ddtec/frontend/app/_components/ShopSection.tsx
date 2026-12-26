@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HardHat, Bell, Plus, X, Image as ImageIcon, Tag, DollarSign, Loader2, ShoppingBag, Search, Filter, Star, TrendingUp, Layers, ChevronDown, ChevronRight } from "lucide-react";
 import { useAuth } from "../_context/AuthContext";
@@ -122,7 +122,7 @@ const SidebarCategoryItem = ({
     );
 };
 
-export default function ShopSection() {
+function ShopSectionContent() {
     const { user } = useAuth();
     const { addToCart } = useCart();
     const { showToast } = useToast();
@@ -638,5 +638,13 @@ export default function ShopSection() {
                 }
             </AnimatePresence>
         </section>
+    );
+}
+
+export default function ShopSection() {
+    return (
+        <Suspense fallback={null}>
+            <ShopSectionContent />
+        </Suspense>
     );
 }

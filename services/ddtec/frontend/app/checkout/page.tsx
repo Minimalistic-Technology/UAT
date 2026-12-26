@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useCart } from "../_context/CartContext";
 import { useAuth } from "../_context/AuthContext";
 import { useToast } from "../_context/ToastContext";
@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import api from "@/lib/api";
 
-export default function CheckoutPage() {
+function CheckoutContent() {
     const { cartItems, totalPrice, clearCart, appliedCoupon, subtotal, applyCoupon, removeCoupon, loading: cartLoading } = useCart();
     const { user, loading, checkUser } = useAuth();
     const { siteSettings } = useSettings();
@@ -1171,5 +1171,13 @@ export default function CheckoutPage() {
 
             </div>
         </section>
+    );
+}
+
+export default function CheckoutPage() {
+    return (
+        <Suspense fallback={null}>
+            <CheckoutContent />
+        </Suspense>
     );
 }
