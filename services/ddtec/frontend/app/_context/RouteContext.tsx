@@ -28,7 +28,6 @@ export const useDynamicRoutes = () => useContext(RouteContext);
 
 export const RouteProvider = ({ children }: { children: React.ReactNode }) => {
     const [routes, setRoutes] = useState<RouteConfig[]>([]);
-    const [loading, setLoading] = useState(true);
     const pathname = usePathname();
 
     const fetchRoutes = async () => {
@@ -37,8 +36,6 @@ export const RouteProvider = ({ children }: { children: React.ReactNode }) => {
             setRoutes(data);
         } catch (error) {
             console.error("Failed to fetch dynamic routes", error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -46,11 +43,9 @@ export const RouteProvider = ({ children }: { children: React.ReactNode }) => {
         fetchRoutes();
     }, [pathname]);
 
-    // Skip route checking if loading or if it's admin route (to prevent lockout from admin)
-    // You cannot block the route checking itself, but you can always allow /admin
-    if (loading) {
-        return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-    }
+    // Do not block the whole page while routes load in the background.
+    // Until the API responds, routes is empty and the page renders normally;
+    // once loaded, a disabled route (except /admin) is blocked below.
 
     // Sort routes by length path descending so that specific routes (e.g. /signup) match before generic routes (e.g. / )
     const sortedRoutes = [...routes].sort((a, b) => b.path.length - a.path.length);
